@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thesis Bridge icon: an open page with a highlighted line and a bridge arc -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#1F3A5F" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#FBF8F1" android:pathData="M28,26h52a4,4 0,0 1,4 4v48a4,4 0,0 1,-4 4h-52a4,4 0,0 1,-4 -4v-48a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#FFD400" android:pathData="M33,38h34v7h-34z" />
+    <path android:fillColor="#9AA5B4" android:pathData="M33,50h42v3h-42z" />
+    <path android:fillColor="#9AA5B4" android:pathData="M33,57h36v3h-36z" />
+    <path android:strokeColor="#1F3A5F" android:strokeWidth="4" android:fillColor="#00000000"
+        android:pathData="M33,76 Q54,60 75,76" />
+</vector>

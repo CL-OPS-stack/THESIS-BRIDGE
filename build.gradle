@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'ph.thesisbridge'
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = 'ph.thesisbridge'
+        minSdk = 24
+        targetSdk = 34
+        // Each cloud build gets a higher number so the APK installs as an update.
+        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName = '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    // A fixed key so every new build installs over the old one (your settings are kept).
+    signingConfigs {
+        stable {
+            storeFile = file('thesisbridge.keystore')
+            storePassword = 'thesisbridge'
+            keyAlias = 'thesisbridge'
+            keyPassword = 'thesisbridge'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig = signingConfigs.stable
+        }
+        release {
+            minifyEnabled = false
+            signingConfig = signingConfigs.stable
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

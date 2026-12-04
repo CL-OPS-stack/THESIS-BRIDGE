@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesis Bridge</title>
+<style>
+/* VOICE: a quiet reading-room tool, calm and exact.
+   IDEA: a margin of a printed page, with highlighter colours as the only bright marks.
+   PICTURE: the flow strip in the header (Zotero → Logseq → Novelist) and the colour key.
+   COLOUR and TYPE: paper white, ink navy #1f3a5f, highlighter yellow; serif for reading, sans for controls.
+   LAYOUT: header band, tab row, one calm column of cards up to 900px. */
+:root{--bg:#f7f4ec;--paper:#fffdf8;--ink:#1d2430;--soft:#5b6472;--line:#e3ddcf;--navy:#1f3a5f;--hi:#ffd400;--bad:#b3261e;--ok:#2f6b3a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Noto Serif",Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+button,select,input{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fbf8f1;padding:22px max(4vw,16px) 0}
+header h1{font-size:30px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 16px;font-size:14px;color:#d7deea}
+.flow b{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 12px;font-weight:500;color:#fff}
+.flow i{font-style:normal;opacity:.7}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#c9d3e3;padding:12px 18px;min-height:48px;border-radius:10px 10px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--navy);font-weight:600}
+</style>
+<header>
+  <h1>Thesis Bridge</h1>
+  <div class="flow"><b>Zotero</b><i>→</i><b>Rectoly</b><i>→</i><b>Logseq</b><i>→</i><b>Novelist</b></div>
+  <nav role="tablist">
+    <button role="tab" data-tab="setup">Setup</button>
+    <button role="tab" data-tab="sources">Sources</button>
+    <button role="tab" data-tab="draft">Draft</button>
+    <button role="tab" data-tab="bib">Bibliography</button>
+  </nav>
+</header>
+
+<style>
+main{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+section[hidden]{display:none}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:21px;margin-bottom:6px}
+.card p{margin:6px 0;color:var(--soft)}
+.step{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;text-align:center;line-height:26px;font:600 14px/26px system-ui;margin-right:8px;vertical-align:2px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=password],select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #cfc7b5;border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:600;cursor:pointer}
+.btn.main{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.45}
+.link{background:none;border:0;color:var(--navy);text-decoration:underline;padding:8px 0;min-height:44px;cursor:pointer}
+a{color:var(--navy)}
+.status{margin-top:10px;font-size:15px;color:var(--soft);white-space:pre-wrap}
+.status.err{color:var(--bad)}.status.good{color:var(--ok)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
+.bar>div{height:100%;width:0;background:var(--navy);transition:width .2s}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:10px}
+.sw{display:flex;align-items:center;gap:10px}
+.sw span{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
+.muted{color:var(--soft);font-size:14px}
+</style>
+<main>
+
+<section id="tab-setup">
+  <div class="card">
+    <h2><span class="step">1</span>Connect Zotero</h2>
+    <p>Make a private key at <a href="https://www.zotero.org/settings/keys/new">zotero.org/settings/keys/new</a>. Tick “Allow library access” and “Allow notes access”, then paste it here.</p>
+    <label for="key">Zotero API key</label>
+    <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row"><button class="btn main" id="connect">Connect</button></div>
+    <div class="status" id="connStatus"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Choose your thesis collection</h2>
+    <p>Only the items in this Zotero collection are brought over.</p>
+    <label for="coll">Collection</label>
+    <select id="coll"><option value="">Connect Zotero first</option></select>
+    <div class="row"><button class="link" id="reloadColl">Reload list</button></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Choose your Logseq folder</h2>
+    <p>Pick the folder of your Logseq graph (the one that holds <b>pages</b> and <b>journals</b>), for example Documents › Logseq.</p>
+    <div class="row"><button class="btn main" id="pick">Choose folder</button></div>
+    <div class="status" id="folderStatus"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>What your highlight colours mean</h2>
+    <p>Highlights are grouped under these headings on each Logseq page.</p>
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">5</span>Citation style</h2>
+    <label for="style">Used for footnotes and the bibliography</label>
+    <select id="style">
+      <option value="chicago-note-bibliography">Chicago — notes and bibliography</option>
+      <option value="chicago-author-date">Chicago — author-date</option>
+      <option value="modern-language-association">MLA</option>
+      <option value="apa">APA</option>
+      <option value="harvard-cite-them-right">Harvard</option>
+    </select>
+  </div>
+</section>
+
+<style>
+.src{border-top:1px solid var(--line);padding:12px 0}
+.src:first-child{border-top:0}
+.src summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;min-height:44px}
+.src summary::-webkit-details-marker{display:none}
+.src .t{font-family:"Noto Serif",Georgia,serif;font-size:17px;flex:1}
+.src .n{flex:none;font-size:14px;color:var(--soft);white-space:nowrap}
+.grp{margin:10px 0 4px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.grp span{width:14px;height:14px;border-radius:4px}
+.q{font-family:"Noto Serif",Georgia,serif;margin:6px 0 6px 22px}
+.q small{color:var(--soft);font-family:system-ui}
+.q .c{display:block;color:var(--soft);font-family:system-ui;font-size:14px;margin-top:2px}
+.empty{padding:26px 0;text-align:center;color:var(--soft)}
+</style>
+<section id="tab-sources" hidden>
+  <div class="card">
+    <h2>Bring your annotations into Logseq</h2>
+    <p>Annotate in Rectoly or Zotero. Then press the button: new highlights come from Zotero and each source gets its own Logseq page, tagged <b>thesis-source</b>.</p>
+    <div class="row">
+      <button class="btn main" id="syncWrite">Sync and write to Logseq</button>
+      <button class="btn" id="syncOnly">Sync only</button>
+    </div>
+    <div class="bar"><div id="syncBar"></div></div>
+    <div class="status" id="syncStatus"></div>
+    <div class="row"><button class="link" id="rewriteAll">Rewrite every page again</button></div>
+    <p class="muted">Tip: close Logseq before syncing, then open it again. If a page doesn’t show, use “Re-index” in Logseq.</p>
+  </div>
+  <div class="card">
+    <h2 id="srcHead">Sources</h2>
+    <div id="srcList"><div class="empty">Nothing synced yet.</div></div>
+  </div>
+</section>
+
+<style>
+.scene{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:#fff}
+.scene h3{font-size:18px;margin-bottom:8px}
+.scene pre{white-space:pre-wrap;font:15px/1.6 "Noto Serif",Georgia,serif;margin:0;max-height:260px;overflow:auto}
+.radio{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.radio label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;background:#fff}
+</style>
+<section id="tab-draft" hidden>
+  <div class="card">
+    <h2>Turn an outline into scenes</h2>
+    <p>Make an outline page in Logseq: each top-level bullet is a section, with your points and block references to quotes under it. Each section becomes one scene for Novelist.</p>
+    <div class="row"><button class="btn" id="loadPages">Load pages from Logseq</button></div>
+    <label for="pageFilter">Find a page</label>
+    <input id="pageFilter" type="text" placeholder="Type to filter">
+    <label for="page">Outline page</label>
+    <select id="page"><option value="">Load pages first</option></select>
+    <label>Citations</label>
+    <div class="radio">
+      <label><input type="radio" name="cmode" value="markers" checked> Keep Zotero markers</label>
+      <label><input type="radio" name="cmode" value="format"> Format them (footnotes or in-text)</label>
+    </div>
+    <div class="row"><button class="btn main" id="makeScenes">Make scenes</button><button class="btn" id="copyAll" disabled>Copy all</button></div>
+    <div class="status" id="draftStatus"></div>
+  </div>
+  <div id="scenes"></div>
+  <p class="muted">In Novelist: open your book, add a scene, and paste. Markers like { | Kant, (1781) |p. 245 | |zu:…} can be turned into live Zotero citations later on any computer with Zotero’s RTF/ODF Scan.</p>
+</section>
+
+<style>
+.bib p{font-family:"Noto Serif",Georgia,serif;margin:0 0 10px;padding-left:2em;text-indent:-2em}
+</style>
+<section id="tab-bib" hidden>
+  <div class="card">
+    <h2>Bibliography</h2>
+    <p>Formatted by Zotero in the style you chose in Setup.</p>
+    <label for="bibFrom">Include</label>
+    <select id="bibFrom">
+      <option value="coll">Everything in the thesis collection</option>
+      <option value="draft">Only sources cited in the Draft page</option>
+    </select>
+    <div class="row"><button class="btn main" id="makeBib">Make bibliography</button><button class="btn" id="copyBib" disabled>Copy</button><button class="btn" id="shareBib" disabled>Send to…</button></div>
+    <div class="status" id="bibStatus"></div>
+  </div>
+  <div class="card bib" id="bibOut" hidden></div>
+</section>
+
+</main>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
